@@ -1,0 +1,161 @@
+---
+title: 'Real-World Testing Patterns'
+description: 'Apply practical testing patterns for navigation, context providers, and complex components.'
+category: 'rntl'
+categoryLabel: 'React Native Testing Library'
+order: 5
+editorType: 'stackblitz'
+editorOptions:
+  file: 'patterns.test.js'
+  view: 'editor'
+---
+
+# Real-World Testing Patterns
+
+## What you'll learn
+
+- Custom render functions with providers
+- Testing navigation
+- Testing components with context
+- Snapshot testing
+- Testing patterns for common scenarios
+
+## Custom Render with Providers
+
+Most apps need providers (navigation, theme, auth). Create a custom render:
+
+```jsx
+// test-utils.jsx
+import { render } from '@testing-library/react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { ThemeProvider } from './ThemeContext';
+import { AuthProvider } from './AuthContext';
+
+function AllProviders({ children }) {
+  return (
+    <NavigationContainer>
+      <AuthProvider>
+        <ThemeProvider>{children}</ThemeProvider>
+      </AuthProvider>
+    </NavigationContainer>
+  );
+}
+
+const customRender = (ui, options) => render(ui, { wrapper: AllProviders, ...options });
+
+export * from '@testing-library/react-native';
+export { customRender as render };
+```
+
+```jsx
+// Usage in tests
+import { render, screen } from './test-utils';
+
+test('renders with all providers', () => {
+  render(<MyComponent />);
+  // providers are automatically wrapped
+});
+```
+
+## Testing Navigation
+
+```jsx
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Stack = createNativeStackNavigator();
+
+function renderWithNavigation(component) {
+  return render(
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Test" component={component} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>,
+  );
+}
+
+test('navigates to details on press', async () => {
+  renderWithNavigation(HomeScreen);
+
+  fireEvent.press(screen.getByText('View Details'));
+
+  await screen.findByText('Details Screen');
+});
+```
+
+## Testing with Context
+
+```jsx
+test('shows user name from auth context', () => {
+  const mockUser = { name: 'Alice', role: 'admin' };
+
+  render(
+    <AuthContext.Provider value={{ user: mockUser, isLoggedIn: true }}>
+      <UserGreeting />
+    </AuthContext.Provider>,
+  );
+
+  expect(screen.getByText('Welcome, Alice!')).toBeTruthy();
+  expect(screen.getByText('Role: admin')).toBeTruthy();
+});
+```
+
+## Snapshot Testing
+
+```jsx
+test('matches snapshot', () => {
+  const tree = render(<ProfileCard user={{ name: 'Alice', avatar: '...' }} />);
+  expect(tree.toJSON()).toMatchSnapshot();
+});
+```
+
+> Use snapshots sparingly — they're brittle and can become rubber-stamped.
+
+## Common Patterns
+
+### Testing Conditional Rendering
+
+```jsx
+test('shows login button when logged out', () => {
+  render(<Header isLoggedIn={false} />);
+  expect(screen.getByText('Log In')).toBeTruthy();
+  expect(screen.queryByText('Log Out')).toBeNull();
+});
+
+test('shows logout button when logged in', () => {
+  render(<Header isLoggedIn={true} />);
+  expect(screen.getByText('Log Out')).toBeTruthy();
+  expect(screen.queryByText('Log In')).toBeNull();
+});
+```
+
+### Testing Lists
+
+```jsx
+test('renders all items', () => {
+  const items = [
+    { id: '1', name: 'Item 1' },
+    { id: '2', name: 'Item 2' },
+    { id: '3', name: 'Item 3' },
+  ];
+
+  render(<ItemList items={items} />);
+
+  expect(screen.getAllByRole('button')).toHaveLength(3);
+  expect(screen.getByText('Item 1')).toBeTruthy();
+  expect(screen.getByText('Item 3')).toBeTruthy();
+});
+```
+
+## Try it
+
+Create a custom render function with providers and test a component that uses navigation and context in the editor.
+
+## Key Takeaways
+
+- Custom render functions wrap components in required providers
+- Test navigation by rendering within a `NavigationContainer`
+- Use Context.Provider to control context values in tests
+- Use snapshots sparingly — prefer explicit assertions

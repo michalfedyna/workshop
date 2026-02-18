@@ -1,0 +1,117 @@
+---
+title: 'Testing Async Code'
+description: 'Test promises, async/await, callbacks, and error handling in asynchronous code.'
+category: 'jest'
+categoryLabel: 'Testing with Jest'
+order: 4
+editorType: 'stackblitz'
+editorOptions:
+  file: 'async.test.js'
+  view: 'editor'
+---
+
+# Testing Async Code
+
+## What you'll learn
+
+- Testing functions that return Promises
+- Using `async`/`await` in tests
+- Testing rejected promises and errors
+- `expect.assertions` for async error handling
+
+## Testing with async/await
+
+```js
+async function fetchUser(id) {
+  const response = await fetch(`/api/users/${id}`);
+  if (!response.ok) throw new Error('User not found');
+  return response.json();
+}
+
+test('fetches user data', async () => {
+  const user = await fetchUser(1);
+  expect(user.name).toBe('Alice');
+});
+```
+
+## Testing with .resolves / .rejects
+
+```js
+test('resolves with user data', async () => {
+  await expect(fetchUser(1)).resolves.toEqual({ id: 1, name: 'Alice' });
+});
+
+test('rejects when user not found', async () => {
+  await expect(fetchUser(999)).rejects.toThrow('User not found');
+});
+```
+
+## expect.assertions
+
+Ensure assertions actually run in async code:
+
+```js
+test('handles API error', async () => {
+  expect.assertions(1); // test fails if this assertion count isn't met
+
+  try {
+    await fetchUser(999);
+  } catch (error) {
+    expect(error.message).toBe('User not found');
+  }
+});
+```
+
+## Testing Callbacks
+
+```js
+function fetchData(callback) {
+  setTimeout(() => callback('data'), 100);
+}
+
+test('calls callback with data', (done) => {
+  fetchData((data) => {
+    expect(data).toBe('data');
+    done(); // signal test completion
+  });
+});
+```
+
+## Mocking Fetch
+
+```js
+global.fetch = jest.fn();
+
+beforeEach(() => {
+  fetch.mockClear();
+});
+
+test('fetches user successfully', async () => {
+  fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ id: 1, name: 'Alice' }),
+  });
+
+  const user = await fetchUser(1);
+
+  expect(user).toEqual({ id: 1, name: 'Alice' });
+  expect(fetch).toHaveBeenCalledWith('/api/users/1');
+});
+
+test('throws on API error', async () => {
+  fetch.mockResolvedValueOnce({ ok: false, status: 404 });
+
+  await expect(fetchUser(999)).rejects.toThrow('User not found');
+});
+```
+
+## Try it
+
+Write async tests for a data-fetching function in the editor. Test both success and error cases.
+
+## Key Takeaways
+
+- Always `await` or `return` promises in tests
+- Use `.resolves` / `.rejects` for readable assertions
+- `expect.assertions(n)` ensures all assertions run
+- Mock `fetch` or API modules to avoid real network calls

@@ -1,0 +1,116 @@
+---
+title: 'Objects and Arrays'
+description: 'Master object literals, array methods, and iteration patterns.'
+category: 'javascript'
+categoryLabel: 'JavaScript Fundamentals'
+order: 3
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.js'
+  view: 'editor'
+---
+
+# Objects and Arrays
+
+## What you'll learn
+
+- Creating and accessing objects
+- Essential array methods: `map`, `filter`, `reduce`, `find`
+- Iterating over objects and arrays
+- Immutable patterns
+
+## Objects
+
+```js
+const user = {
+  name: 'Alice',
+  age: 30,
+  address: {
+    city: 'Portland',
+    state: 'OR',
+  },
+};
+
+// Access properties
+console.log(user.name); // 'Alice'
+console.log(user['age']); // 30
+
+// Add/modify properties
+user.email = 'alice@example.com';
+user.age = 31;
+```
+
+### Computed Property Names
+
+```js
+const key = 'role';
+const user = {
+  name: 'Alice',
+  [key]: 'admin', // computed property name
+};
+```
+
+### Object Methods
+
+```js
+Object.keys(user); // ['name', 'age', 'address']
+Object.values(user); // ['Alice', 30, { city: 'Portland', state: 'OR' }]
+Object.entries(user); // [['name', 'Alice'], ['age', 30], ...]
+```
+
+## Arrays
+
+```js
+const fruits = ['apple', 'banana', 'cherry'];
+
+fruits.push('date'); // add to end
+fruits.unshift('avocado'); // add to start
+fruits.pop(); // remove from end
+fruits.shift(); // remove from start
+```
+
+### Essential Array Methods
+
+```js
+const numbers = [1, 2, 3, 4, 5];
+
+// map — transform each element
+const doubled = numbers.map((n) => n * 2); // [2, 4, 6, 8, 10]
+
+// filter — keep elements that pass a test
+const evens = numbers.filter((n) => n % 2 === 0); // [2, 4]
+
+// find — get first matching element
+const found = numbers.find((n) => n > 3); // 4
+
+// reduce — accumulate into a single value
+const sum = numbers.reduce((acc, n) => acc + n, 0); // 15
+
+// some/every — test conditions
+numbers.some((n) => n > 4); // true
+numbers.every((n) => n > 0); // true
+```
+
+### Chaining Methods
+
+```js
+const users = [
+  { name: 'Alice', age: 30, active: true },
+  { name: 'Bob', age: 25, active: false },
+  { name: 'Charlie', age: 35, active: true },
+];
+
+const activeNames = users.filter((u) => u.active).map((u) => u.name);
+// ['Alice', 'Charlie']
+```
+
+## Try it
+
+Use the editor to practice array methods. Try chaining `filter` and `map` on an array of objects.
+
+## Key Takeaways
+
+- `map`, `filter`, `find`, and `reduce` are the most important array methods
+- These methods return new arrays (they don't mutate the original)
+- Method chaining enables readable data transformations
+- Use `Object.keys()`, `Object.values()`, and `Object.entries()` to iterate over objects

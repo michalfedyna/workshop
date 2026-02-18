@@ -1,0 +1,162 @@
+---
+title: 'Writing Your First Flow'
+description: 'Create a complete Maestro test flow with launch, navigation, and assertions.'
+category: 'maestro'
+categoryLabel: 'E2E Testing with Maestro'
+order: 2
+editorType: 'none'
+---
+
+# Writing Your First Flow
+
+## What you'll learn
+
+- Flow file structure and syntax
+- Launching apps
+- Tapping, typing, and scrolling
+- Basic assertions
+
+## Flow Structure
+
+Every flow starts with metadata, followed by steps:
+
+```yaml
+appId: com.example.myapp
+name: Login Flow
+---
+- launchApp
+- tapOn: 'Log In'
+- inputText: 'user@example.com'
+```
+
+## Launching and Clearing
+
+```yaml
+# Launch the app
+- launchApp
+
+# Launch and clear state
+- launchApp:
+    clearState: true
+
+# Clear keychain (iOS)
+- launchApp:
+    clearKeychain: true
+```
+
+## Tapping Elements
+
+```yaml
+# Tap by text
+- tapOn: 'Submit'
+
+# Tap by ID (testID / accessibilityIdentifier)
+- tapOn:
+    id: 'login-button'
+
+# Tap by index (when multiple matches)
+- tapOn:
+    text: 'Delete'
+    index: 0
+
+# Long press
+- longPressOn: 'Hold me'
+```
+
+## Typing Text
+
+```yaml
+# Type into focused field
+- inputText: 'hello@example.com'
+
+# Clear and type
+- clearText
+- inputText: 'new text'
+
+# Type into specific field
+- tapOn: 'Email'
+- inputText: 'hello@example.com'
+```
+
+## Scrolling
+
+```yaml
+# Scroll down
+- scroll
+
+# Scroll down until element is visible
+- scrollUntilVisible:
+    element: 'Load More'
+    direction: DOWN
+```
+
+## Assertions
+
+```yaml
+# Assert element is visible
+- assertVisible: 'Welcome!'
+
+# Assert element is NOT visible
+- assertNotVisible: 'Error'
+
+# Assert with timeout
+- assertVisible:
+    text: 'Data loaded'
+    timeout: 5000
+```
+
+## Complete Example: Login Flow
+
+```yaml
+appId: com.example.myapp
+name: Login Flow
+---
+- launchApp:
+    clearState: true
+
+# Navigate to login
+- tapOn: 'Log In'
+
+# Fill in credentials
+- tapOn: 'Email'
+- inputText: 'alice@example.com'
+- tapOn: 'Password'
+- inputText: 'SecurePass123'
+
+# Submit
+- tapOn: 'Submit'
+
+# Verify success
+- assertVisible: 'Welcome, Alice!'
+- assertNotVisible: 'Log In'
+```
+
+## Running the Flow
+
+```bash
+maestro test login.yaml
+```
+
+Output:
+
+```
+ ║
+ ║  > Flow: Login Flow
+ ║
+ ║    ✅ Launch app "com.example.myapp"
+ ║    ✅ Tap on "Log In"
+ ║    ✅ Tap on "Email"
+ ║    ✅ Input text "alice@example.com"
+ ║    ✅ Tap on "Password"
+ ║    ✅ Input text "SecurePass123"
+ ║    ✅ Tap on "Submit"
+ ║    ✅ Assert "Welcome, Alice!" is visible
+ ║    ✅ Assert "Log In" is not visible
+```
+
+## Key Takeaways
+
+- Flows are YAML files with a metadata header and step list
+- `tapOn`, `inputText`, `assertVisible` are the core commands
+- Use `clearState: true` to start with a clean app state
+- Maestro automatically waits for elements (no explicit sleeps needed)

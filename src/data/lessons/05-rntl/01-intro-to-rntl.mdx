@@ -1,0 +1,98 @@
+---
+title: 'Introduction to RNTL'
+description: 'Get started with React Native Testing Library — philosophy, setup, and your first component test.'
+category: 'rntl'
+categoryLabel: 'React Native Testing Library'
+order: 1
+editorType: 'stackblitz'
+editorOptions:
+  file: 'App.test.js'
+  view: 'editor'
+---
+
+# Introduction to RNTL
+
+## What you'll learn
+
+- What React Native Testing Library (RNTL) is
+- Testing philosophy: test user behavior, not implementation
+- Setting up RNTL in a project
+- Writing your first component test
+
+## What is RNTL?
+
+React Native Testing Library (RNTL) is a testing utility that encourages testing components the way users interact with them — through what's rendered on screen, not component internals.
+
+**Guiding principle**: The more your tests resemble the way your software is used, the more confidence they give you.
+
+## Setup
+
+```bash
+npm install --save-dev @testing-library/react-native
+```
+
+## Your First Test
+
+```jsx
+// Greeting.jsx
+import { View, Text } from 'react-native';
+
+export function Greeting({ name }) {
+  return (
+    <View>
+      <Text>Hello, {name}!</Text>
+    </View>
+  );
+}
+```
+
+```jsx
+// Greeting.test.jsx
+import { render, screen } from '@testing-library/react-native';
+import { Greeting } from './Greeting';
+
+test('displays greeting with name', () => {
+  render(<Greeting name="Alice" />);
+
+  expect(screen.getByText('Hello, Alice!')).toBeTruthy();
+});
+```
+
+## render and screen
+
+```jsx
+import { render, screen } from '@testing-library/react-native';
+
+// render mounts the component
+render(<MyComponent prop="value" />);
+
+// screen provides queries to find elements
+const element = screen.getByText('Hello');
+const button = screen.getByRole('button', { name: 'Submit' });
+```
+
+## What to Test
+
+Test **user-visible behavior**:
+
+- Text content rendered on screen
+- User interactions (press, type, scroll)
+- Conditional rendering
+- Navigation between screens
+
+**Don't test**:
+
+- Internal state values
+- Component lifecycle methods
+- Implementation details (function names, state variable names)
+
+## Try it
+
+Write tests for a simple component that shows a greeting in the editor.
+
+## Key Takeaways
+
+- RNTL tests components from the user's perspective
+- Use `render` to mount and `screen` to query
+- Test what users see and do, not implementation details
+- Tests should break when user-facing behavior changes

@@ -1,0 +1,102 @@
+---
+title: 'Interfaces and Type Aliases'
+description: 'Define custom types with interfaces and type aliases to describe object shapes.'
+category: 'typescript'
+categoryLabel: 'TypeScript Essentials'
+order: 2
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.ts'
+  view: 'editor'
+---
+
+# Interfaces and Type Aliases
+
+## What you'll learn
+
+- Defining object shapes with interfaces
+- Creating type aliases for reusable types
+- Extending and intersecting types
+- When to use interfaces vs type aliases
+
+## Interfaces
+
+Interfaces define the shape of an object:
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role?: string; // optional
+}
+
+function createUser(user: User): void {
+  console.log(`Created user: ${user.name}`);
+}
+
+createUser({ id: 1, name: 'Alice', email: 'alice@example.com' });
+```
+
+### Extending Interfaces
+
+```ts
+interface Animal {
+  name: string;
+  sound(): string;
+}
+
+interface Dog extends Animal {
+  breed: string;
+}
+
+const dog: Dog = {
+  name: 'Rex',
+  breed: 'Labrador',
+  sound: () => 'Woof!',
+};
+```
+
+## Type Aliases
+
+Type aliases can describe any type, not just objects:
+
+```ts
+type ID = string | number;
+type Status = 'active' | 'inactive' | 'pending';
+type Point = { x: number; y: number };
+type Callback = (data: string) => void;
+```
+
+### Intersection Types
+
+```ts
+type HasName = { name: string };
+type HasAge = { age: number };
+type Person = HasName & HasAge;
+
+const person: Person = { name: 'Alice', age: 30 };
+```
+
+## Interface vs Type Alias
+
+| Feature             | Interface | Type Alias         |
+| ------------------- | --------- | ------------------ |
+| Object shapes       | Yes       | Yes                |
+| Extend/inherit      | `extends` | `&` (intersection) |
+| Union types         | No        | Yes                |
+| Declaration merging | Yes       | No                 |
+| Primitives/tuples   | No        | Yes                |
+
+> **Convention**: Use `interface` for object shapes, `type` for unions, primitives, and complex types.
+
+## Try it
+
+Define interfaces for a blog post with author information in the editor.
+
+## Key Takeaways
+
+- Interfaces describe object shapes and support `extends`
+- Type aliases can describe any type (objects, unions, primitives)
+- Use `interface` for objects, `type` for everything else
+- Both can be used in function parameters and return types

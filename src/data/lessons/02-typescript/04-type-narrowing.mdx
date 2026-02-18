@@ -1,0 +1,134 @@
+---
+title: 'Type Narrowing and Guards'
+description: 'Safely handle union types with typeof, instanceof, and custom type guards.'
+category: 'typescript'
+categoryLabel: 'TypeScript Essentials'
+order: 4
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.ts'
+  view: 'editor'
+---
+
+# Type Narrowing and Guards
+
+## What you'll learn
+
+- What type narrowing is and why it matters
+- Using `typeof`, `instanceof`, and `in` operator
+- Discriminated unions
+- Custom type guard functions
+
+## The Problem
+
+Union types need narrowing before you can use type-specific methods:
+
+```ts
+function format(value: string | number) {
+  // Error: Property 'toFixed' does not exist on type 'string | number'
+  return value.toFixed(2);
+}
+```
+
+## `typeof` Guard
+
+```ts
+function format(value: string | number): string {
+  if (typeof value === 'string') {
+    return value.toUpperCase(); // TypeScript knows: string
+  }
+  return value.toFixed(2); // TypeScript knows: number
+}
+```
+
+## `instanceof` Guard
+
+```ts
+function logError(error: Error | string) {
+  if (error instanceof Error) {
+    console.log(error.message); // TypeScript knows: Error
+  } else {
+    console.log(error); // TypeScript knows: string
+  }
+}
+```
+
+## `in` Operator
+
+```ts
+interface Cat {
+  meow(): void;
+}
+interface Dog {
+  bark(): void;
+}
+
+function speak(pet: Cat | Dog) {
+  if ('meow' in pet) {
+    pet.meow(); // TypeScript knows: Cat
+  } else {
+    pet.bark(); // TypeScript knows: Dog
+  }
+}
+```
+
+## Discriminated Unions
+
+Add a literal type property to distinguish union members:
+
+```ts
+interface Success {
+  status: 'success';
+  data: string;
+}
+interface ErrorResult {
+  status: 'error';
+  message: string;
+}
+type Result = Success | ErrorResult;
+
+function handleResult(result: Result) {
+  switch (result.status) {
+    case 'success':
+      console.log(result.data); // TypeScript knows: Success
+      break;
+    case 'error':
+      console.log(result.message); // TypeScript knows: ErrorResult
+      break;
+  }
+}
+```
+
+## Custom Type Guards
+
+```ts
+interface Fish {
+  swim(): void;
+}
+interface Bird {
+  fly(): void;
+}
+
+function isFish(pet: Fish | Bird): pet is Fish {
+  return (pet as Fish).swim !== undefined;
+}
+
+function move(pet: Fish | Bird) {
+  if (isFish(pet)) {
+    pet.swim(); // TypeScript knows: Fish
+  } else {
+    pet.fly(); // TypeScript knows: Bird
+  }
+}
+```
+
+## Try it
+
+Create a discriminated union for API responses (loading, success, error) and narrow it in the editor.
+
+## Key Takeaways
+
+- Type narrowing refines union types within code blocks
+- Use `typeof` for primitives, `instanceof` for classes, `in` for object properties
+- Discriminated unions (tagged unions) are the most robust pattern
+- Custom type guards use the `pet is Fish` return type syntax

@@ -1,0 +1,117 @@
+---
+title: 'Type Annotations and Inference'
+description: "Add type safety to JavaScript with TypeScript's type annotations and inference system."
+category: 'typescript'
+categoryLabel: 'TypeScript Essentials'
+order: 1
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.ts'
+  view: 'editor'
+---
+
+# Type Annotations and Inference
+
+## What you'll learn
+
+- Why TypeScript exists and what problems it solves
+- Basic type annotations for variables and functions
+- How TypeScript infers types automatically
+- Common types: `string`, `number`, `boolean`, `array`, `object`
+
+## Why TypeScript?
+
+TypeScript adds static types to JavaScript. Bugs are caught at compile time instead of runtime:
+
+```ts
+// JavaScript — bug found at runtime
+function add(a, b) {
+  return a + b;
+}
+add('5', 3); // '53' — oops!
+
+// TypeScript — bug caught at compile time
+function add(a: number, b: number): number {
+  return a + b;
+}
+add('5', 3); // Error: Argument of type 'string' is not assignable
+```
+
+## Variable Annotations
+
+```ts
+let name: string = 'Alice';
+let age: number = 30;
+let isActive: boolean = true;
+let scores: number[] = [95, 87, 92];
+let anything: any = 'whatever'; // escape hatch — avoid!
+```
+
+## Type Inference
+
+TypeScript infers types when you don't annotate:
+
+```ts
+let name = 'Alice'; // inferred as string
+let age = 30; // inferred as number
+let scores = [1, 2]; // inferred as number[]
+```
+
+> **Best practice**: Let TypeScript infer types when it's obvious. Add annotations when it's not.
+
+## Function Types
+
+```ts
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+const add = (a: number, b: number): number => a + b;
+
+// Return type is often inferred
+function double(n: number) {
+  return n * 2; // inferred return: number
+}
+```
+
+### Optional and Default Parameters
+
+```ts
+function greet(name: string, greeting: string = 'Hello'): string {
+  return `${greeting}, ${name}!`;
+}
+
+function log(message: string, userId?: string): void {
+  console.log(userId ? `[${userId}] ${message}` : message);
+}
+```
+
+## Object Types
+
+```ts
+function printUser(user: { name: string; age: number; email?: string }) {
+  console.log(`${user.name} (${user.age})`);
+}
+```
+
+## Union Types
+
+```ts
+let id: string | number = 'abc';
+id = 123; // also valid
+
+function format(value: string | number): string {
+  return String(value);
+}
+```
+
+## Try it
+
+Open the editor and experiment with adding type annotations. See how TypeScript catches errors.
+
+## Key Takeaways
+
+- TypeScript catches bugs at compile time, not runtime
+- Let TypeScript infer types when it's obvious
+- Use union types (`string | number`) for values that can be multiple types
+- Mark optional properties with `?`

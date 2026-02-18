@@ -1,0 +1,113 @@
+---
+title: 'Navigation (React Navigation)'
+description: 'Add screen navigation with stack, tab, and drawer navigators using React Navigation.'
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 6
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# Navigation (React Navigation)
+
+## What you'll learn
+
+- Setting up React Navigation
+- Stack, Tab, and Drawer navigators
+- Passing parameters between screens
+- Nested navigation
+
+## Setup
+
+```bash
+npm install @react-navigation/native @react-navigation/native-stack
+npx expo install react-native-screens react-native-safe-area-context
+```
+
+## Stack Navigator
+
+```jsx
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Stack = createNativeStackNavigator();
+
+function HomeScreen({ navigation }) {
+  return (
+    <View style={styles.container}>
+      <Text>Home Screen</Text>
+      <Pressable onPress={() => navigation.navigate('Details', { itemId: 42 })}>
+        <Text>Go to Details</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function DetailsScreen({ route }) {
+  const { itemId } = route.params;
+  return (
+    <View style={styles.container}>
+      <Text>Details for item {itemId}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+```
+
+## Tab Navigator
+
+```jsx
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+const Tab = createBottomTabNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator>
+        <Tab.Screen name="Home" component={HomeScreen} />
+        <Tab.Screen name="Settings" component={SettingsScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+```
+
+## Navigation Methods
+
+```jsx
+// Navigate to screen
+navigation.navigate('Details', { id: 1 });
+
+// Push new instance onto stack
+navigation.push('Details', { id: 2 });
+
+// Go back
+navigation.goBack();
+
+// Reset navigation state
+navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+```
+
+## Try it
+
+Set up a stack navigator with two screens in the editor. Pass data between them.
+
+## Key Takeaways
+
+- React Navigation is the standard navigation library
+- Stack navigator for forward/back flows
+- Tab navigator for top-level sections
+- Pass data via `route.params`

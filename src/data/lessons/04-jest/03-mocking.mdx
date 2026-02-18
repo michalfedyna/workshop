@@ -1,0 +1,125 @@
+---
+title: 'Mocking Functions and Modules'
+description: "Isolate code under test using Jest's mocking capabilities for functions, modules, and timers."
+category: 'jest'
+categoryLabel: 'Testing with Jest'
+order: 3
+editorType: 'stackblitz'
+editorOptions:
+  file: 'mocking.test.js'
+  view: 'editor'
+---
+
+# Mocking Functions and Modules
+
+## What you'll learn
+
+- Why mocking matters in testing
+- `jest.fn()` for mock functions
+- `jest.mock()` for module mocking
+- `jest.spyOn()` for spying on methods
+- Timer mocking
+
+## Why Mock?
+
+Tests should be **isolated** — they shouldn't depend on external services, databases, or APIs. Mocking replaces real implementations with controlled substitutes.
+
+## Mock Functions with `jest.fn()`
+
+```js
+const mockCallback = jest.fn((x) => x + 1);
+
+[0, 1, 2].forEach(mockCallback);
+
+expect(mockCallback).toHaveBeenCalledTimes(3);
+expect(mockCallback).toHaveBeenCalledWith(0);
+expect(mockCallback).toHaveBeenLastCalledWith(2);
+expect(mockCallback.mock.results[0].value).toBe(1);
+```
+
+### Return Values
+
+```js
+const mock = jest.fn();
+
+mock.mockReturnValueOnce('first').mockReturnValueOnce('second').mockReturnValue('default');
+
+console.log(mock()); // 'first'
+console.log(mock()); // 'second'
+console.log(mock()); // 'default'
+```
+
+## Module Mocking with `jest.mock()`
+
+```js
+// api.js
+export async function fetchUser(id) {
+  const response = await fetch(`/api/users/${id}`);
+  return response.json();
+}
+
+// userService.test.js
+import { fetchUser } from './api';
+import { getUserName } from './userService';
+
+jest.mock('./api');
+
+test('getUserName returns the user name', async () => {
+  fetchUser.mockResolvedValue({ id: 1, name: 'Alice' });
+
+  const name = await getUserName(1);
+
+  expect(name).toBe('Alice');
+  expect(fetchUser).toHaveBeenCalledWith(1);
+});
+```
+
+## Spying with `jest.spyOn()`
+
+```js
+const user = {
+  getName: () => 'Alice',
+};
+
+const spy = jest.spyOn(user, 'getName');
+user.getName();
+
+expect(spy).toHaveBeenCalled();
+spy.mockRestore(); // restore original
+```
+
+## Timer Mocking
+
+```js
+jest.useFakeTimers();
+
+test('calls callback after 1 second', () => {
+  const callback = jest.fn();
+  setTimeout(callback, 1000);
+
+  jest.advanceTimersByTime(1000);
+
+  expect(callback).toHaveBeenCalledTimes(1);
+});
+```
+
+## Mock Assertions
+
+```js
+expect(mockFn).toHaveBeenCalled();
+expect(mockFn).toHaveBeenCalledTimes(2);
+expect(mockFn).toHaveBeenCalledWith('arg1', 'arg2');
+expect(mockFn).toHaveBeenLastCalledWith('arg');
+expect(mockFn).toHaveReturnedWith(value);
+```
+
+## Try it
+
+Mock an API module and test a function that depends on it in the editor.
+
+## Key Takeaways
+
+- `jest.fn()` creates mock functions with call tracking
+- `jest.mock()` replaces entire modules
+- `jest.spyOn()` wraps existing methods for observation
+- Always clean up mocks with `mockRestore()` or `afterEach`

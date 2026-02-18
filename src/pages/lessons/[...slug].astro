@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import LessonLayout from '../../layouts/LessonLayout.astro';
+import { loadExerciseFiles } from '../../lib/load-exercises';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+
+  // Sort all lessons globally for prev/next navigation
+  const categoryOrder = ['javascript', 'typescript', 'react-native', 'jest', 'rntl', 'maestro'];
+  const sorted = [...lessons].sort((a, b) => {
+    const catDiff = categoryOrder.indexOf(a.data.category) - categoryOrder.indexOf(b.data.category);
+    if (catDiff !== 0) return catDiff;
+    return a.data.order - b.data.order;
+  });
+
+  const paths = await Promise.all(
+    sorted.map(async (lesson, index) => {
+      const prev = index > 0 ? sorted[index - 1] : null;
+      const next = index < sorted.length - 1 ? sorted[index + 1] : null;
+
+      let exerciseFiles: Record<string, string> | null = null;
+      if (lesson.data.editorType === 'stackblitz') {
+        exerciseFiles = await loadExerciseFiles(lesson.id);
+      }
+
+      return {
+        params: { slug: lesson.id },
+        props: {
+          lesson,
+          prevLesson: prev ? { slug: prev.id, title: prev.data.title } : null,
+          nextLesson: next ? { slug: next.id, title: next.data.title } : null,
+          exerciseFiles,
+        },
+      };
+    }),
+  );
+
+  return paths;
+}
+
+const { lesson, prevLesson, nextLesson, exerciseFiles } = Astro.props;
+const { Content } = await render(lesson);
+---
+
+<LessonLayout
+  title={lesson.data.title}
+  description={lesson.data.description}
+  category={lesson.data.category}
+  categoryLabel={lesson.data.categoryLabel}
+  editorType={lesson.data.editorType}
+  editorUrl={lesson.data.editorUrl}
+  editorOptions={lesson.data.editorOptions}
+  exerciseFiles={exerciseFiles}
+  prevLesson={prevLesson}
+  nextLesson={nextLesson}
+>
+  <Content />
+</LessonLayout>

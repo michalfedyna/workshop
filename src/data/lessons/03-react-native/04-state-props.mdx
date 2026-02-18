@@ -1,0 +1,130 @@
+---
+title: 'State and Props'
+description: 'Manage component data with props for passing data down and state for local changes.'
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 4
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# State and Props
+
+## What you'll learn
+
+- Passing data with props
+- Managing local state with `useState`
+- Lifting state up
+- Controlled vs uncontrolled components
+
+## Props
+
+Props pass data from parent to child:
+
+```jsx
+function Greeting({ name, age }) {
+  return (
+    <View>
+      <Text>Hello, {name}!</Text>
+      <Text>Age: {age}</Text>
+    </View>
+  );
+}
+
+// Usage
+<Greeting name="Alice" age={30} />;
+```
+
+### Children Props
+
+```jsx
+function Card({ title, children }) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+<Card title="Profile">
+  <Text>Card content</Text>
+</Card>;
+```
+
+## State with useState
+
+State is local, mutable data that triggers re-renders:
+
+```jsx
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.count}>{count}</Text>
+      <Pressable onPress={() => setCount(count + 1)}>
+        <Text>Increment</Text>
+      </Pressable>
+      <Pressable onPress={() => setCount(0)}>
+        <Text>Reset</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+### State with Objects
+
+```jsx
+const [form, setForm] = useState({ name: '', email: '' });
+
+// Always create a new object (don't mutate!)
+const updateName = (name) => {
+  setForm((prev) => ({ ...prev, name }));
+};
+```
+
+## Lifting State Up
+
+When siblings need to share state, move it to their parent:
+
+```jsx
+function Parent() {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    <View>
+      <OptionButton label="A" isSelected={selected === 'A'} onPress={() => setSelected('A')} />
+      <OptionButton label="B" isSelected={selected === 'B'} onPress={() => setSelected('B')} />
+      <Text>Selected: {selected}</Text>
+    </View>
+  );
+}
+
+function OptionButton({ label, isSelected, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{ backgroundColor: isSelected ? '#3b82f6' : '#e5e7eb', padding: 12, borderRadius: 8 }}
+    >
+      <Text style={{ color: isSelected ? 'white' : 'black' }}>{label}</Text>
+    </Pressable>
+  );
+}
+```
+
+## Try it
+
+Build a simple todo app with add and delete functionality in the editor.
+
+## Key Takeaways
+
+- Props flow down (parent -> child), state is local
+- `useState` returns `[value, setter]`
+- Never mutate state directly — always use the setter with a new value
+- Lift state up when siblings need shared data

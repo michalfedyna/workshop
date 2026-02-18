@@ -1,0 +1,117 @@
+---
+title: 'Queries and Finding Elements'
+description: "Master RNTL's query methods: getBy, queryBy, findBy, and accessibility-driven queries."
+category: 'rntl'
+categoryLabel: 'React Native Testing Library'
+order: 2
+editorType: 'stackblitz'
+editorOptions:
+  file: 'queries.test.js'
+  view: 'editor'
+---
+
+# Queries and Finding Elements
+
+## What you'll learn
+
+- The three query variants: `getBy`, `queryBy`, `findBy`
+- Query types: `ByText`, `ByRole`, `ByTestId`, `ByPlaceholderText`
+- When to use each variant
+- Accessibility-first querying
+
+## Query Variants
+
+| Variant      | 0 Matches      | 1 Match   | >1 Match  | Async |
+| ------------ | -------------- | --------- | --------- | ----- |
+| `getBy`      | Throws         | Returns   | Throws    | No    |
+| `queryBy`    | Returns `null` | Returns   | Throws    | No    |
+| `findBy`     | Throws         | Returns   | Throws    | Yes   |
+| `getAllBy`   | Throws         | Returns[] | Returns[] | No    |
+| `queryAllBy` | Returns `[]`   | Returns[] | Returns[] | No    |
+| `findAllBy`  | Throws         | Returns[] | Returns[] | Yes   |
+
+## getBy — Element must exist
+
+```jsx
+// Throws if not found
+const title = screen.getByText('Welcome');
+const button = screen.getByRole('button', { name: 'Submit' });
+```
+
+## queryBy — Element may not exist
+
+```jsx
+// Returns null if not found
+const error = screen.queryByText('Error message');
+expect(error).toBeNull(); // verify element is NOT shown
+```
+
+## findBy — Wait for element
+
+```jsx
+// Waits for element to appear (useful for async operations)
+const data = await screen.findByText('Loaded data');
+```
+
+## Query Types (Priority Order)
+
+### 1. ByRole (best)
+
+```jsx
+screen.getByRole('button', { name: 'Submit' });
+screen.getByRole('header', { name: 'Profile' });
+```
+
+### 2. ByText
+
+```jsx
+screen.getByText('Hello, World!');
+screen.getByText(/hello/i); // regex for partial match
+```
+
+### 3. ByPlaceholderText
+
+```jsx
+screen.getByPlaceholderText('Enter your email');
+```
+
+### 4. ByDisplayValue
+
+```jsx
+screen.getByDisplayValue('current input value');
+```
+
+### 5. ByTestId (last resort)
+
+```jsx
+// In component: <View testID="profile-avatar" />
+screen.getByTestId('profile-avatar');
+```
+
+## Practical Examples
+
+```jsx
+test('shows error for empty form submission', () => {
+  render(<LoginForm />);
+
+  // Verify error is not shown initially
+  expect(screen.queryByText('Email is required')).toBeNull();
+
+  // Submit empty form
+  fireEvent.press(screen.getByRole('button', { name: 'Log In' }));
+
+  // Error should now be visible
+  expect(screen.getByText('Email is required')).toBeTruthy();
+});
+```
+
+## Try it
+
+Practice using different query types to find elements in a component in the editor.
+
+## Key Takeaways
+
+- Use `getBy` when the element must exist, `queryBy` when it might not
+- Use `findBy` for elements that appear asynchronously
+- Prefer `ByRole` and `ByText` over `ByTestId`
+- Use `queryBy` + `toBeNull()` to assert an element is NOT rendered

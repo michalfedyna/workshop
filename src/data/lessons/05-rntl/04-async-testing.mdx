@@ -1,0 +1,124 @@
+---
+title: 'Testing Async Behavior'
+description: 'Test components that load data, show loading states, and handle async operations.'
+category: 'rntl'
+categoryLabel: 'React Native Testing Library'
+order: 4
+editorType: 'stackblitz'
+editorOptions:
+  file: 'async.test.js'
+  view: 'editor'
+---
+
+# Testing Async Behavior
+
+## What you'll learn
+
+- `findBy` queries for async elements
+- `waitFor` for async assertions
+- `waitForElementToBeRemoved` for disappearing elements
+- Testing loading states and error handling
+
+## findBy — Wait for Elements
+
+`findBy` waits for an element to appear (default timeout: 1000ms):
+
+```jsx
+test('loads and displays user data', async () => {
+  render(<UserProfile userId={1} />);
+
+  // Wait for data to load
+  const name = await screen.findByText('Alice');
+  expect(name).toBeTruthy();
+});
+```
+
+## waitFor — Custom Async Assertions
+
+```jsx
+import { render, screen, waitFor } from '@testing-library/react-native';
+
+test('shows success message after submission', async () => {
+  render(<ContactForm />);
+
+  fireEvent.changeText(screen.getByPlaceholderText('Message'), 'Hello!');
+  fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+
+  await waitFor(() => {
+    expect(screen.getByText('Message sent!')).toBeTruthy();
+  });
+});
+```
+
+## waitForElementToBeRemoved
+
+```jsx
+test('hides loading spinner after data loads', async () => {
+  render(<UserProfile userId={1} />);
+
+  // Loading spinner should be visible
+  expect(screen.getByText('Loading...')).toBeTruthy();
+
+  // Wait for spinner to disappear
+  await waitForElementToBeRemoved(() => screen.queryByText('Loading...'));
+
+  // Data should be visible
+  expect(screen.getByText('Alice')).toBeTruthy();
+});
+```
+
+## Testing with Mocked API
+
+```jsx
+import { fetchUser } from './api';
+
+jest.mock('./api');
+
+test('displays user data from API', async () => {
+  fetchUser.mockResolvedValueOnce({ id: 1, name: 'Alice', email: 'alice@example.com' });
+
+  render(<UserProfile userId={1} />);
+
+  // Wait for loading to finish
+  await screen.findByText('Alice');
+
+  expect(screen.getByText('alice@example.com')).toBeTruthy();
+  expect(fetchUser).toHaveBeenCalledWith(1);
+});
+
+test('displays error on API failure', async () => {
+  fetchUser.mockRejectedValueOnce(new Error('Network error'));
+
+  render(<UserProfile userId={1} />);
+
+  await screen.findByText('Something went wrong');
+  expect(screen.queryByText('Alice')).toBeNull();
+});
+```
+
+## Testing Loading → Success → Error Flow
+
+```jsx
+test('full loading flow', async () => {
+  fetchUser.mockResolvedValueOnce({ id: 1, name: 'Alice' });
+  render(<UserProfile userId={1} />);
+
+  // 1. Loading state
+  expect(screen.getByText('Loading...')).toBeTruthy();
+
+  // 2. Success state
+  await screen.findByText('Alice');
+  expect(screen.queryByText('Loading...')).toBeNull();
+});
+```
+
+## Try it
+
+Test an async data-fetching component with loading, success, and error states in the editor.
+
+## Key Takeaways
+
+- Use `findBy` to wait for elements that appear asynchronously
+- Use `waitFor` for complex async assertions
+- Mock API calls to test loading, success, and error states
+- `waitForElementToBeRemoved` verifies elements disappear

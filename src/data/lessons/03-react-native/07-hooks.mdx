@@ -1,0 +1,136 @@
+---
+title: 'Common Hooks'
+description: 'Master useEffect, useRef, useMemo, useCallback and other essential React hooks.'
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 7
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# Common Hooks
+
+## What you'll learn
+
+- `useEffect` for side effects
+- `useRef` for mutable references
+- `useMemo` and `useCallback` for performance
+- Custom hooks
+
+## useEffect
+
+Run side effects after render:
+
+```jsx
+import { useState, useEffect } from 'react';
+
+function UserProfile({ userId }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`https://api.example.com/users/${userId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setUser(data);
+        setLoading(false);
+      });
+  }, [userId]); // re-runs when userId changes
+
+  if (loading) return <Text>Loading...</Text>;
+  return <Text>{user.name}</Text>;
+}
+```
+
+### Cleanup
+
+```jsx
+useEffect(() => {
+  const subscription = eventEmitter.subscribe(handler);
+  return () => subscription.unsubscribe(); // cleanup
+}, []);
+```
+
+## useRef
+
+Hold mutable values that don't trigger re-renders:
+
+```jsx
+import { useRef } from 'react';
+import { TextInput } from 'react-native';
+
+function SearchBar() {
+  const inputRef = useRef(null);
+
+  return (
+    <View>
+      <TextInput ref={inputRef} placeholder="Search..." />
+      <Pressable onPress={() => inputRef.current?.focus()}>
+        <Text>Focus Input</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+## useMemo and useCallback
+
+Memoize expensive computations and callbacks:
+
+```jsx
+import { useMemo, useCallback } from 'react';
+
+function FilteredList({ items, filter }) {
+  // Recompute only when items or filter change
+  const filtered = useMemo(
+    () => items.filter((item) => item.name.includes(filter)),
+    [items, filter],
+  );
+
+  // Stable reference for child components
+  const handlePress = useCallback((id) => console.log('Pressed:', id), []);
+
+  return (
+    <FlatList
+      data={filtered}
+      renderItem={({ item }) => (
+        <Pressable onPress={() => handlePress(item.id)}>
+          <Text>{item.name}</Text>
+        </Pressable>
+      )}
+    />
+  );
+}
+```
+
+## Custom Hooks
+
+Extract reusable logic:
+
+```jsx
+function useToggle(initial = false) {
+  const [value, setValue] = useState(initial);
+  const toggle = useCallback(() => setValue((v) => !v), []);
+  return [value, toggle];
+}
+
+// Usage
+function App() {
+  const [isVisible, toggleVisible] = useToggle(false);
+  // ...
+}
+```
+
+## Try it
+
+Create a custom `useFetch` hook in the editor that handles loading, data, and error states.
+
+## Key Takeaways
+
+- `useEffect` handles side effects (API calls, subscriptions, timers)
+- Always include a dependency array and cleanup function
+- `useMemo`/`useCallback` optimize performance — don't overuse
+- Custom hooks start with `use` and compose built-in hooks

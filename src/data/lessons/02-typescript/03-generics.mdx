@@ -1,0 +1,115 @@
+---
+title: 'Generics'
+description: 'Write reusable, type-safe code with generic types and functions.'
+category: 'typescript'
+categoryLabel: 'TypeScript Essentials'
+order: 3
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.ts'
+  view: 'editor'
+---
+
+# Generics
+
+## What you'll learn
+
+- Why generics are needed
+- Generic functions and interfaces
+- Generic constraints
+- Common generic patterns
+
+## The Problem
+
+Without generics, you either lose type safety or duplicate code:
+
+```ts
+function firstNumber(arr: number[]): number | undefined {
+  return arr[0];
+}
+
+function firstString(arr: string[]): string | undefined {
+  return arr[0];
+}
+
+// Or lose type info:
+function first(arr: any[]): any {
+  return arr[0];
+}
+```
+
+## Generic Functions
+
+Generics let you write functions that work with any type:
+
+```ts
+function first<T>(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+const num = first([1, 2, 3]); // type: number | undefined
+const str = first(['a', 'b']); // type: string | undefined
+```
+
+### Multiple Type Parameters
+
+```ts
+function pair<A, B>(a: A, b: B): [A, B] {
+  return [a, b];
+}
+
+const result = pair('hello', 42); // type: [string, number]
+```
+
+## Generic Interfaces
+
+```ts
+interface ApiResponse<T> {
+  data: T;
+  status: number;
+  message: string;
+}
+
+const userResponse: ApiResponse<User> = {
+  data: { id: 1, name: 'Alice', email: 'alice@example.com' },
+  status: 200,
+  message: 'OK',
+};
+```
+
+## Generic Constraints
+
+Constrain what types are allowed:
+
+```ts
+function getLength<T extends { length: number }>(item: T): number {
+  return item.length;
+}
+
+getLength('hello'); // 5
+getLength([1, 2, 3]); // 3
+getLength(42); // Error: number doesn't have 'length'
+```
+
+### `keyof` Constraint
+
+```ts
+function getProperty<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const user = { name: 'Alice', age: 30 };
+getProperty(user, 'name'); // type: string
+getProperty(user, 'foo'); // Error: 'foo' is not a key of user
+```
+
+## Try it
+
+Create a generic `Stack<T>` class in the editor with `push`, `pop`, and `peek` methods.
+
+## Key Takeaways
+
+- Generics enable reusable, type-safe code
+- TypeScript infers generic types from arguments
+- Use `extends` to constrain generic types
+- Generics are everywhere: `Array<T>`, `Promise<T>`, `Map<K, V>`

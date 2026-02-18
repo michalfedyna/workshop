@@ -1,0 +1,85 @@
+---
+title: 'What is React Native?'
+description: "Understand what React Native is, how it works, and why it's used for mobile development."
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 1
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# What is React Native?
+
+## What you'll learn
+
+- What React Native is and how it differs from web React
+- The architecture behind React Native
+- Expo vs bare React Native
+- When to use React Native
+
+## Overview
+
+React Native lets you build native mobile apps using JavaScript and React. Instead of rendering to the DOM (like web React), it renders to native iOS and Android components.
+
+```jsx
+import { View, Text, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Hello, React Native!</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+});
+```
+
+## React vs React Native
+
+| React (Web)     | React Native          |
+| --------------- | --------------------- |
+| `<div>`         | `<View>`              |
+| `<p>`, `<span>` | `<Text>`              |
+| `<img>`         | `<Image>`             |
+| `<input>`       | `<TextInput>`         |
+| `<button>`      | `<Pressable>`         |
+| CSS files       | `StyleSheet.create()` |
+
+## How It Works
+
+1. You write JavaScript/TypeScript with React components
+2. React Native bridges your code to native platform APIs
+3. Native components are rendered (not webviews)
+
+## Expo
+
+Expo is a framework built on top of React Native that simplifies development:
+
+- **Expo Go** — test on your phone without building
+- **EAS Build** — cloud builds for iOS and Android
+- **Expo SDK** — pre-built modules (camera, location, etc.)
+- **Expo Router** — file-based navigation
+
+## Try it
+
+The Expo Snack editor on the right shows a live React Native app. Modify the text and styles to see changes in real time.
+
+## Key Takeaways
+
+- React Native uses native components, not a webview
+- Expo simplifies React Native development significantly
+- The mental model is the same as React — components, props, state, hooks
+- You use `<View>`, `<Text>`, `<Image>` instead of HTML elements

@@ -1,0 +1,142 @@
+---
+title: 'Interactions and Assertions'
+description: "Deep dive into Maestro's interaction commands, conditional flows, and advanced assertions."
+category: 'maestro'
+categoryLabel: 'E2E Testing with Maestro'
+order: 3
+editorType: 'none'
+---
+
+# Interactions and Assertions
+
+## What you'll learn
+
+- Advanced tap and swipe gestures
+- Working with system dialogs and keyboards
+- Conditional flows
+- Screenshots and visual validation
+
+## Swipe Gestures
+
+```yaml
+# Swipe directions
+- swipe:
+    direction: LEFT
+    duration: 500
+
+# Swipe on specific element
+- swipe:
+    from:
+      id: 'carousel'
+    direction: RIGHT
+
+# Swipe to dismiss
+- swipe:
+    direction: DOWN
+    from:
+      text: 'Modal Title'
+```
+
+## Handling Keyboards
+
+```yaml
+# Hide keyboard
+- hideKeyboard
+
+# Press enter/done
+- pressKey: Enter
+
+# Press back (Android)
+- pressKey: Back
+```
+
+## System Dialogs
+
+```yaml
+# Handle permission dialogs
+- tapOn: 'Allow' # iOS
+- tapOn: 'Allow' # Android
+
+# Or use the built-in handler
+- tapOn:
+    text: 'Allow.*' # regex match
+    optional: true # don't fail if not shown
+```
+
+## Waiting
+
+```yaml
+# Explicit wait (avoid if possible)
+- waitForAnimationToEnd
+
+# Wait for element with timeout
+- assertVisible:
+    text: 'Dashboard'
+    timeout: 10000
+
+# Conditional wait
+- waitUntilVisible:
+    text: 'Ready'
+    timeout: 5000
+```
+
+## Conditional Flows
+
+```yaml
+# Run steps only if element is visible
+- runFlow:
+    when:
+      visible: 'Cookie Consent'
+    commands:
+      - tapOn: 'Accept'
+
+# Skip onboarding if shown
+- runFlow:
+    when:
+      visible: 'Skip Tour'
+    commands:
+      - tapOn: 'Skip Tour'
+```
+
+## Taking Screenshots
+
+```yaml
+# Capture screenshot
+- takeScreenshot: 'login-screen'
+
+# Screenshot with path
+- takeScreenshot:
+    path: 'screenshots/dashboard'
+```
+
+## Environment Variables
+
+```yaml
+# Use environment variables
+- inputText: ${EMAIL}
+- inputText: ${PASSWORD}
+```
+
+```bash
+# Pass variables when running
+maestro test -e EMAIL=alice@example.com -e PASSWORD=secret login.yaml
+```
+
+## Repeat Steps
+
+```yaml
+# Repeat a set of steps
+- repeat:
+    times: 3
+    commands:
+      - tapOn: 'Add Item'
+      - inputText: 'New Item'
+      - tapOn: 'Save'
+```
+
+## Key Takeaways
+
+- Maestro handles waits automatically — avoid explicit sleeps
+- Use `optional: true` for elements that may or may not appear
+- Conditional flows handle dynamic UI (permission dialogs, onboarding)
+- Environment variables keep sensitive data out of flow files

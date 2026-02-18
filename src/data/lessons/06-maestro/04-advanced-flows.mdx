@@ -1,0 +1,163 @@
+---
+title: 'Advanced Flows'
+description: 'Build reusable sub-flows, parameterized tests, and complex multi-screen scenarios.'
+category: 'maestro'
+categoryLabel: 'E2E Testing with Maestro'
+order: 4
+editorType: 'none'
+---
+
+# Advanced Flows
+
+## What you'll learn
+
+- Sub-flows for reusable steps
+- Parameterized tests
+- Multi-screen E2E scenarios
+- Error handling and retries
+
+## Sub-Flows
+
+Extract common steps into reusable files:
+
+```yaml
+# flows/shared/login.yaml
+appId: com.example.myapp
+---
+- tapOn: 'Email'
+- inputText: ${EMAIL}
+- tapOn: 'Password'
+- inputText: ${PASSWORD}
+- tapOn: 'Log In'
+- assertVisible: 'Dashboard'
+```
+
+```yaml
+# flows/checkout.yaml
+appId: com.example.myapp
+---
+- launchApp:
+    clearState: true
+
+# Reuse login flow
+- runFlow:
+    file: shared/login.yaml
+    env:
+      EMAIL: 'alice@example.com'
+      PASSWORD: 'password123'
+
+# Continue with checkout
+- tapOn: 'Cart'
+- tapOn: 'Checkout'
+```
+
+## Parameterized Flows
+
+Test multiple scenarios with different data:
+
+```yaml
+# flows/login-test.yaml
+appId: com.example.myapp
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Email'
+- inputText: ${EMAIL}
+- tapOn: 'Password'
+- inputText: ${PASSWORD}
+- tapOn: 'Log In'
+- assertVisible: ${EXPECTED_TEXT}
+```
+
+```bash
+# Run with different parameters
+maestro test -e EMAIL=alice@example.com -e PASSWORD=pass123 -e EXPECTED_TEXT="Welcome, Alice!" login-test.yaml
+maestro test -e EMAIL=invalid -e PASSWORD=wrong -e EXPECTED_TEXT="Invalid credentials" login-test.yaml
+```
+
+## Multi-Screen E2E Test
+
+```yaml
+appId: com.example.shop
+name: Complete Purchase Flow
+---
+- launchApp:
+    clearState: true
+
+# 1. Login
+- runFlow:
+    file: shared/login.yaml
+    env:
+      EMAIL: 'alice@example.com'
+      PASSWORD: 'password123'
+
+# 2. Browse products
+- tapOn: 'Shop'
+- scrollUntilVisible:
+    element: 'Wireless Headphones'
+    direction: DOWN
+- tapOn: 'Wireless Headphones'
+
+# 3. Add to cart
+- tapOn: 'Add to Cart'
+- assertVisible: 'Added to cart'
+
+# 4. Checkout
+- tapOn: 'Cart'
+- assertVisible: 'Wireless Headphones'
+- tapOn: 'Checkout'
+
+# 5. Fill shipping info
+- tapOn: 'Address'
+- inputText: '123 Main St'
+- tapOn: 'City'
+- inputText: 'Portland'
+
+# 6. Place order
+- tapOn: 'Place Order'
+- assertVisible: 'Order Confirmed'
+- takeScreenshot: 'order-confirmation'
+```
+
+## Error Handling
+
+```yaml
+# Continue on failure (for non-critical steps)
+- tapOn:
+    text: 'Dismiss Banner'
+    optional: true
+
+# Retry a flow
+- runFlow:
+    file: flaky-step.yaml
+    retry:
+      maxRetries: 3
+      interval: 2000
+```
+
+## Tags for Selective Running
+
+```yaml
+appId: com.example.myapp
+tags:
+  - smoke
+  - login
+---
+- launchApp
+# ...
+```
+
+```bash
+# Run only smoke tests
+maestro test --include-tags smoke flows/
+
+# Exclude slow tests
+maestro test --exclude-tags slow flows/
+```
+
+## Key Takeaways
+
+- Sub-flows eliminate duplication across test files
+- Environment variables parameterize flows for different scenarios
+- Tags organize tests into suites (smoke, regression, etc.)
+- Use `optional: true` for non-critical steps that may fail

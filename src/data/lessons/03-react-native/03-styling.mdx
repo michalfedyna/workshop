@@ -1,0 +1,117 @@
+---
+title: 'Styling with StyleSheet'
+description: 'Style React Native components using StyleSheet, Flexbox, and platform-specific patterns.'
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 3
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# Styling with StyleSheet
+
+## What you'll learn
+
+- `StyleSheet.create()` vs inline styles
+- Flexbox layout in React Native
+- Common styling patterns
+- Platform-specific styles
+
+## StyleSheet.create
+
+```jsx
+import { View, Text, StyleSheet } from 'react-native';
+
+export default function Card() {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>Card Title</Text>
+      <Text style={styles.body}>Card content goes here.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3, // Android shadow
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  body: {
+    fontSize: 14,
+    color: '#6b7280',
+    lineHeight: 20,
+  },
+});
+```
+
+## Flexbox
+
+React Native uses Flexbox for layout. The default `flexDirection` is `column` (unlike web):
+
+```jsx
+// Horizontal row
+<View style={{ flexDirection: 'row', gap: 8 }}>
+  <View style={{ flex: 1, height: 50, backgroundColor: 'red' }} />
+  <View style={{ flex: 2, height: 50, backgroundColor: 'blue' }} />
+</View>
+
+// Centering
+<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+  <Text>Centered!</Text>
+</View>
+```
+
+### Key Flexbox Properties
+
+- `flexDirection`: `'column'` (default) | `'row'`
+- `justifyContent`: main axis alignment
+- `alignItems`: cross axis alignment
+- `flex: 1`: take remaining space
+- `gap`: spacing between children
+
+## Combining Styles
+
+```jsx
+<View style={[styles.card, styles.elevated, { marginTop: 16 }]}>
+  <Text>Combined styles</Text>
+</View>
+```
+
+## Dimensions
+
+```jsx
+import { Dimensions } from 'react-native';
+
+const { width, height } = Dimensions.get('window');
+
+const styles = StyleSheet.create({
+  banner: {
+    width: width,
+    height: height * 0.3,
+  },
+});
+```
+
+## Try it
+
+Create a two-column layout with cards using Flexbox in the editor.
+
+## Key Takeaways
+
+- Use `StyleSheet.create()` for optimized styles
+- React Native Flexbox defaults to `column` direction
+- Combine styles with arrays: `style={[style1, style2]}`
+- No CSS units — all values are density-independent pixels

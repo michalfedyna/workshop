@@ -1,0 +1,151 @@
+---
+title: 'Setup, Teardown, and Patterns'
+description: 'Organize tests with lifecycle hooks, test patterns, and best practices.'
+category: 'jest'
+categoryLabel: 'Testing with Jest'
+order: 5
+editorType: 'stackblitz'
+editorOptions:
+  file: 'patterns.test.js'
+  view: 'editor'
+---
+
+# Setup, Teardown, and Patterns
+
+## What you'll learn
+
+- `beforeEach`, `afterEach`, `beforeAll`, `afterAll`
+- Test organization patterns
+- Skipping and focusing tests
+- Testing best practices
+
+## Lifecycle Hooks
+
+```js
+describe('Database tests', () => {
+  beforeAll(async () => {
+    await db.connect(); // run once before all tests
+  });
+
+  afterAll(async () => {
+    await db.disconnect(); // run once after all tests
+  });
+
+  beforeEach(async () => {
+    await db.clear(); // run before each test
+    await db.seed();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks(); // clean up mocks after each test
+  });
+
+  it('creates a user', async () => {
+    const user = await db.createUser({ name: 'Alice' });
+    expect(user.id).toBeDefined();
+  });
+});
+```
+
+## Nested describe Blocks
+
+```js
+describe('UserService', () => {
+  describe('createUser', () => {
+    it('creates a user with valid data', () => {
+      /* ... */
+    });
+    it('throws on missing name', () => {
+      /* ... */
+    });
+    it('throws on duplicate email', () => {
+      /* ... */
+    });
+  });
+
+  describe('deleteUser', () => {
+    it('deletes an existing user', () => {
+      /* ... */
+    });
+    it('throws on non-existent user', () => {
+      /* ... */
+    });
+  });
+});
+```
+
+## Skip and Focus
+
+```js
+// Skip a test
+it.skip('not implemented yet', () => {
+  /* ... */
+});
+xtest('also skipped', () => {
+  /* ... */
+});
+
+// Focus on specific tests (only these run)
+it.only('debug this test', () => {
+  /* ... */
+});
+
+// Skip a whole group
+describe.skip('WIP feature', () => {
+  /* ... */
+});
+```
+
+## Test Factories
+
+```js
+function createUser(overrides = {}) {
+  return {
+    id: 1,
+    name: 'Alice',
+    email: 'alice@example.com',
+    role: 'user',
+    ...overrides,
+  };
+}
+
+test('admin users have admin role', () => {
+  const admin = createUser({ role: 'admin' });
+  expect(admin.role).toBe('admin');
+});
+```
+
+## each for Parameterized Tests
+
+```js
+describe('isEven', () => {
+  it.each([
+    [2, true],
+    [3, false],
+    [0, true],
+    [-4, true],
+    [-7, false],
+  ])('isEven(%i) returns %s', (input, expected) => {
+    expect(isEven(input)).toBe(expected);
+  });
+});
+```
+
+## Best Practices
+
+1. **One assertion concept per test** — test one behavior at a time
+2. **Descriptive test names** — read like documentation
+3. **Independent tests** — no test should depend on another
+4. **Avoid testing implementation details** — test behavior, not code
+5. **Clean up after yourself** — restore mocks, clear state
+
+## Try it
+
+Organize a test suite with proper setup/teardown and parameterized tests in the editor.
+
+## Key Takeaways
+
+- Use `beforeEach`/`afterEach` for per-test setup and cleanup
+- Use `beforeAll`/`afterAll` for expensive one-time setup
+- `it.each` eliminates duplicate test code for similar cases
+- Test factories create consistent test data with easy overrides

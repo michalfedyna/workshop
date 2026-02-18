@@ -1,17 +1,83 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ModuleCard from '../components/ModuleCard.astro';
+import LessonCard from '../components/LessonCard.astro';
+import { getCollection } from 'astro:content';
 
+const allLessons = await getCollection('lessons');
+
+const modules = [
+  {
+    category: 'javascript',
+    title: 'JavaScript Fundamentals',
+    description: 'Core language features and modern syntax',
+    icon: 'JS',
+  },
+  {
+    category: 'typescript',
+    title: 'TypeScript Essentials',
+    description: 'Add type safety to your JavaScript',
+    icon: 'TS',
+  },
+  {
+    category: 'react-native',
+    title: 'React Native Basics',
+    description: 'Build native mobile apps with React',
+    icon: 'RN',
+  },
+  {
+    category: 'jest',
+    title: 'Testing with Jest',
+    description: 'Unit and integration testing fundamentals',
+    icon: 'JT',
+  },
+  {
+    category: 'rntl',
+    title: 'React Native Testing Library',
+    description: 'Test components the way users interact with them',
+    icon: 'TL',
+  },
+  {
+    category: 'maestro',
+    title: 'E2E Testing with Maestro',
+    description: 'Mobile end-to-end testing with YAML flows',
+    icon: 'E2E',
+  },
+];
+
+const getLessonsForCategory = (category: string) =>
+  allLessons
+    .filter((l) => l.data.category === category)
+    .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <!-- Modules -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {
+      modules.map((mod) => {
+        const lessons = getLessonsForCategory(mod.category);
+        const lessonCards = lessons.map((lesson) => (
+          <LessonCard
+            slug={lesson.id}
+            title={lesson.data.title}
+            description={lesson.data.description}
+            editorType={lesson.data.editorType}
+            order={lesson.data.order}
+          />
+        ));
+
+        return (
+          <ModuleCard
+            title={mod.title}
+            description={mod.description}
+            lessonCount={lessons.length}
+            icon={mod.icon}
+          >
+            {lessonCards}
+          </ModuleCard>
+        );
+      })
+    }
+  </section>
+</BaseLayout>

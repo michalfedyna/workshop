@@ -1,0 +1,114 @@
+---
+title: 'Matchers and Assertions'
+description: "Use Jest's rich matcher library for precise assertions on values, objects, arrays, and errors."
+category: 'jest'
+categoryLabel: 'Testing with Jest'
+order: 2
+editorType: 'stackblitz'
+editorOptions:
+  file: 'matchers.test.js'
+  view: 'editor'
+---
+
+# Matchers and Assertions
+
+## What you'll learn
+
+- Common matchers: `toBe`, `toEqual`, `toContain`
+- Truthiness matchers
+- Number and string matchers
+- Error assertions with `toThrow`
+
+## Equality
+
+```js
+// Primitive equality (===)
+expect(2 + 2).toBe(4);
+expect('hello').toBe('hello');
+
+// Deep equality (objects and arrays)
+expect({ a: 1, b: 2 }).toEqual({ a: 1, b: 2 });
+expect([1, 2, 3]).toEqual([1, 2, 3]);
+```
+
+> **`toBe`** uses `Object.is` (strict equality). Use **`toEqual`** for objects and arrays.
+
+## Truthiness
+
+```js
+expect(null).toBeNull();
+expect(undefined).toBeUndefined();
+expect(value).toBeDefined();
+expect(true).toBeTruthy();
+expect(false).toBeFalsy();
+```
+
+## Numbers
+
+```js
+expect(value).toBeGreaterThan(3);
+expect(value).toBeGreaterThanOrEqual(3.5);
+expect(value).toBeLessThan(5);
+expect(0.1 + 0.2).toBeCloseTo(0.3); // floating point
+```
+
+## Strings
+
+```js
+expect('team').not.toMatch(/I/);
+expect('Christoph').toMatch(/stop/);
+expect(errorMessage).toContain('not found');
+```
+
+## Arrays and Iterables
+
+```js
+const shoppingList = ['milk', 'bread', 'eggs', 'butter'];
+
+expect(shoppingList).toContain('milk');
+expect(shoppingList).toHaveLength(4);
+expect(new Set(shoppingList)).toContain('eggs');
+```
+
+## Objects
+
+```js
+const user = { name: 'Alice', age: 30, role: 'admin' };
+
+expect(user).toHaveProperty('name');
+expect(user).toHaveProperty('name', 'Alice');
+expect(user).toMatchObject({ name: 'Alice', role: 'admin' });
+```
+
+## Exceptions
+
+```js
+function throwError() {
+  throw new Error('Invalid input');
+}
+
+expect(() => throwError()).toThrow();
+expect(() => throwError()).toThrow('Invalid input');
+expect(() => throwError()).toThrow(/invalid/i);
+```
+
+## Negation
+
+Add `.not` before any matcher:
+
+```js
+expect(1).not.toBe(2);
+expect([1, 2]).not.toContain(3);
+expect(null).not.toBeUndefined();
+```
+
+## Try it
+
+Write tests using different matchers for a `User` object in the editor.
+
+## Key Takeaways
+
+- Use `toBe` for primitives, `toEqual` for objects/arrays
+- `toBeCloseTo` handles floating-point precision
+- `toThrow` must wrap the function call in `() =>`
+- `.not` inverts any matcher

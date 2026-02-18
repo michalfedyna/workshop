@@ -1,0 +1,104 @@
+---
+title: 'Variables and Data Types'
+description: "Learn about var, let, const, and JavaScript's primitive and reference types."
+category: 'javascript'
+categoryLabel: 'JavaScript Fundamentals'
+order: 1
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.js'
+  view: 'editor'
+---
+
+# Variables and Data Types
+
+## What you'll learn
+
+- How to declare variables with `var`, `let`, and `const`
+- JavaScript's primitive types: `string`, `number`, `boolean`, `null`, `undefined`, `symbol`, `bigint`
+- Reference types: objects and arrays
+- Type coercion and `typeof`
+
+## Variable Declarations
+
+JavaScript has three ways to declare variables:
+
+```js
+var name = 'Alice'; // function-scoped, avoid in modern code
+let age = 30; // block-scoped, reassignable
+const PI = 3.14159; // block-scoped, not reassignable
+```
+
+### `let` vs `const`
+
+Use `const` by default. Only use `let` when you need to reassign:
+
+```js
+const greeting = 'Hello';
+// greeting = 'Hi'; // TypeError: Assignment to constant variable
+
+let counter = 0;
+counter = counter + 1; // OK
+```
+
+## Primitive Types
+
+```js
+const str = 'Hello'; // string
+const num = 42; // number
+const bool = true; // boolean
+const nothing = null; // null
+const notDefined = undefined; // undefined
+const sym = Symbol('id'); // symbol
+const big = 9007199254740991n; // bigint
+```
+
+### The `typeof` Operator
+
+```js
+typeof 'hello'; // 'string'
+typeof 42; // 'number'
+typeof true; // 'boolean'
+typeof undefined; // 'undefined'
+typeof null; // 'object' (historical bug!)
+typeof {}; // 'object'
+typeof []; // 'object' (arrays are objects)
+```
+
+## Reference Types
+
+Objects and arrays are reference types — variables hold a reference, not the value itself:
+
+```js
+const person = { name: 'Alice', age: 30 };
+const numbers = [1, 2, 3, 4, 5];
+
+// Mutating a const object is allowed (the reference doesn't change)
+person.age = 31; // OK
+numbers.push(6); // OK
+```
+
+## Type Coercion
+
+JavaScript automatically converts types in certain contexts:
+
+```js
+'5' + 3; // '53' (number coerced to string)
+'5' - 3; // 2 (string coerced to number)
+true + 1; // 2 (true coerced to 1)
+'' == false; // true (loose equality)
+'' === false; // false (strict equality, no coercion)
+```
+
+> Always use `===` (strict equality) instead of `==` to avoid surprises.
+
+## Try it
+
+Open the editor on the right and experiment with different variable declarations and types. Try using `typeof` to check the types of different values.
+
+## Key Takeaways
+
+- Use `const` by default, `let` when reassignment is needed, avoid `var`
+- JavaScript has 7 primitive types and reference types (objects, arrays)
+- Use `===` for comparisons to avoid type coercion issues
+- `typeof null` returns `'object'` — this is a well-known JavaScript quirk

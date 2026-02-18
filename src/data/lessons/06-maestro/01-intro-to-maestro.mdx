@@ -1,0 +1,98 @@
+---
+title: 'Introduction to Maestro'
+description: 'Learn what Maestro is and how it simplifies mobile E2E testing with YAML-based flows.'
+category: 'maestro'
+categoryLabel: 'E2E Testing with Maestro'
+order: 1
+editorType: 'none'
+---
+
+# Introduction to Maestro
+
+## What you'll learn
+
+- What Maestro is and why it was created
+- How Maestro compares to other E2E tools
+- Installing and setting up Maestro
+- The YAML flow format
+
+## What is Maestro?
+
+Maestro is a mobile UI testing framework that uses simple YAML files to define test flows. No complex setup, no flaky selectors, no compiled test code.
+
+```yaml
+appId: com.example.myapp
+---
+- launchApp
+- tapOn: 'Log In'
+- inputText: 'alice@example.com'
+- tapOn: 'Password'
+- inputText: 'password123'
+- tapOn: 'Submit'
+- assertVisible: 'Welcome, Alice!'
+```
+
+## Why Maestro?
+
+| Feature        | Maestro | Detox      | Appium  |
+| -------------- | ------- | ---------- | ------- |
+| Language       | YAML    | JavaScript | Various |
+| Setup          | Minimal | Complex    | Complex |
+| Speed          | Fast    | Fast       | Slow    |
+| Flakiness      | Low     | Medium     | High    |
+| Learning curve | Low     | High       | High    |
+| iOS + Android  | Yes     | Yes        | Yes     |
+
+## Installation
+
+```bash
+# macOS
+curl -Ls "https://get.maestro.mobile.dev" | bash
+
+# Verify installation
+maestro --version
+```
+
+## Running Your First Flow
+
+```bash
+# Run a flow file
+maestro test flow.yaml
+
+# Run with a specific device
+maestro test --device emulator-5554 flow.yaml
+
+# Run in Maestro Studio (interactive)
+maestro studio
+```
+
+## Maestro Studio
+
+Maestro Studio is an interactive tool that lets you:
+
+- See your app's view hierarchy
+- Find element selectors
+- Build flows visually
+- Test commands before adding to YAML
+
+```bash
+maestro studio
+```
+
+## Project Structure
+
+```
+e2e/
+  flows/
+    login.yaml
+    signup.yaml
+    checkout.yaml
+  config.yaml
+```
+
+## Key Takeaways
+
+- Maestro uses YAML — no programming required
+- Tests are readable by anyone on the team (QA, devs, PMs)
+- Maestro Studio helps you find elements and build flows
+- Low setup cost compared to Detox and Appium

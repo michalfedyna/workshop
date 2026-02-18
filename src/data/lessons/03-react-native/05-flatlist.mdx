@@ -1,0 +1,118 @@
+---
+title: 'Lists with FlatList'
+description: 'Render performant scrollable lists with FlatList, including pull-to-refresh and sections.'
+category: 'react-native'
+categoryLabel: 'React Native Basics'
+order: 5
+editorType: 'expo-snack'
+editorUrl: 'https://snack.expo.dev'
+editorOptions:
+  platform: 'ios'
+---
+
+# Lists with FlatList
+
+## What you'll learn
+
+- Why `FlatList` instead of `ScrollView`
+- Rendering a list with `renderItem` and `keyExtractor`
+- Pull-to-refresh and loading indicators
+- `SectionList` for grouped data
+
+## Why FlatList?
+
+`ScrollView` renders ALL items at once. `FlatList` virtualizes — only renders visible items:
+
+```jsx
+// Bad for long lists (renders all 10,000 items)
+<ScrollView>
+  {items.map(item => <Item key={item.id} {...item} />)}
+</ScrollView>
+
+// Good (only renders ~10 visible items)
+<FlatList
+  data={items}
+  renderItem={({ item }) => <Item {...item} />}
+  keyExtractor={item => item.id}
+/>
+```
+
+## Basic FlatList
+
+```jsx
+import { FlatList, Text, View, StyleSheet } from 'react-native';
+
+const DATA = [
+  { id: '1', title: 'First Item' },
+  { id: '2', title: 'Second Item' },
+  { id: '3', title: 'Third Item' },
+];
+
+export default function App() {
+  return (
+    <FlatList
+      data={DATA}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <View style={styles.item}>
+          <Text style={styles.title}>{item.title}</Text>
+        </View>
+      )}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ListEmptyComponent={<Text style={styles.empty}>No items</Text>}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  item: { padding: 16 },
+  title: { fontSize: 16 },
+  separator: { height: 1, backgroundColor: '#e5e7eb' },
+  empty: { padding: 16, textAlign: 'center', color: '#9ca3af' },
+});
+```
+
+## Pull to Refresh
+
+```jsx
+const [refreshing, setRefreshing] = useState(false);
+
+const onRefresh = async () => {
+  setRefreshing(true);
+  await fetchData();
+  setRefreshing(false);
+};
+
+<FlatList data={data} renderItem={renderItem} refreshing={refreshing} onRefresh={onRefresh} />;
+```
+
+## SectionList
+
+For grouped data:
+
+```jsx
+import { SectionList } from 'react-native';
+
+const SECTIONS = [
+  { title: 'Fruits', data: ['Apple', 'Banana', 'Cherry'] },
+  { title: 'Vegetables', data: ['Carrot', 'Lettuce', 'Tomato'] },
+];
+
+<SectionList
+  sections={SECTIONS}
+  keyExtractor={(item, index) => item + index}
+  renderItem={({ item }) => <Text style={styles.item}>{item}</Text>}
+  renderSectionHeader={({ section: { title } }) => <Text style={styles.header}>{title}</Text>}
+/>;
+```
+
+## Try it
+
+Build a contact list with FlatList in the editor. Add pull-to-refresh.
+
+## Key Takeaways
+
+- Use `FlatList` for lists longer than a handful of items
+- `keyExtractor` must return a unique string for each item
+- `renderItem` receives `{ item, index }` and returns a component
+- Use `SectionList` for grouped data with headers

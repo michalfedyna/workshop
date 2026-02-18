@@ -1,0 +1,118 @@
+---
+title: 'Functions'
+description: 'Explore function declarations, expressions, arrow functions, and closures.'
+category: 'javascript'
+categoryLabel: 'JavaScript Fundamentals'
+order: 2
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.js'
+  view: 'editor'
+---
+
+# Functions
+
+## What you'll learn
+
+- Function declarations vs expressions
+- Arrow function syntax and behavior
+- Default parameters and rest parameters
+- Closures and scope
+
+## Function Declarations
+
+```js
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet('Alice')); // "Hello, Alice!"
+```
+
+Function declarations are **hoisted** — you can call them before they're defined in code.
+
+## Function Expressions
+
+```js
+const greet = function (name) {
+  return `Hello, ${name}!`;
+};
+```
+
+Function expressions are **not hoisted**.
+
+## Arrow Functions
+
+```js
+// Full syntax
+const add = (a, b) => {
+  return a + b;
+};
+
+// Implicit return (single expression)
+const add = (a, b) => a + b;
+
+// Single parameter (parens optional)
+const double = (n) => n * 2;
+```
+
+### Arrow Functions and `this`
+
+Arrow functions don't have their own `this` — they inherit it from the enclosing scope:
+
+```js
+const timer = {
+  seconds: 0,
+  start() {
+    // Arrow function inherits `this` from start()
+    setInterval(() => {
+      this.seconds++;
+    }, 1000);
+  },
+};
+```
+
+## Default and Rest Parameters
+
+```js
+function greet(name = 'World') {
+  return `Hello, ${name}!`;
+}
+
+function sum(...numbers) {
+  return numbers.reduce((a, b) => a + b, 0);
+}
+
+console.log(greet()); // "Hello, World!"
+console.log(sum(1, 2, 3, 4)); // 10
+```
+
+## Closures
+
+A closure is a function that remembers variables from its outer scope:
+
+```js
+function createCounter() {
+  let count = 0;
+  return {
+    increment: () => ++count,
+    getCount: () => count,
+  };
+}
+
+const counter = createCounter();
+counter.increment();
+counter.increment();
+console.log(counter.getCount()); // 2
+```
+
+## Try it
+
+Experiment with different function styles in the editor. Try creating a closure that tracks state.
+
+## Key Takeaways
+
+- Use arrow functions for short callbacks, regular functions for methods
+- Arrow functions don't have their own `this`
+- Default parameters avoid `undefined` argument bugs
+- Closures let functions "remember" their creation scope

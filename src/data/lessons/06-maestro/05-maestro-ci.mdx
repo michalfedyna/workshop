@@ -1,0 +1,145 @@
+---
+title: 'Maestro in CI/CD'
+description: 'Run Maestro tests in CI/CD pipelines with Maestro Cloud and GitHub Actions.'
+category: 'maestro'
+categoryLabel: 'E2E Testing with Maestro'
+order: 5
+editorType: 'none'
+---
+
+# Maestro in CI/CD
+
+## What you'll learn
+
+- Running Maestro tests in CI pipelines
+- Maestro Cloud for managed test execution
+- GitHub Actions integration
+- Best practices for E2E testing in CI
+
+## Maestro Cloud
+
+Maestro Cloud runs your flows on real devices in the cloud — no emulator setup needed:
+
+```bash
+# Upload and run flows
+maestro cloud --app-file app.apk flows/
+
+# With specific flows
+maestro cloud --app-file app.apk flows/login.yaml flows/checkout.yaml
+
+# iOS
+maestro cloud --app-file app.ipa flows/
+```
+
+## GitHub Actions
+
+```yaml
+# .github/workflows/e2e.yml
+name: E2E Tests
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  maestro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build app
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Run Maestro tests
+        uses: mobile-dev-inc/action-maestro-cloud@v1
+        with:
+          api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
+          app-file: android/app/build/outputs/apk/debug/app-debug.apk
+          flows: e2e/flows/
+```
+
+## Local CI with Emulators
+
+```yaml
+# .github/workflows/e2e-local.yml
+name: E2E Tests (Local)
+on: push
+
+jobs:
+  e2e:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Maestro
+        run: curl -Ls "https://get.maestro.mobile.dev" | bash
+
+      - name: Start Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          script: |
+            adb wait-for-device
+            maestro test e2e/flows/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e/screenshots/
+```
+
+## Organizing Tests for CI
+
+```
+e2e/
+  flows/
+    smoke/               # Run on every PR
+      login.yaml
+      basic-navigation.yaml
+    regression/          # Run nightly
+      full-checkout.yaml
+      profile-editing.yaml
+      search.yaml
+    shared/              # Reusable sub-flows
+      login.yaml
+      logout.yaml
+  config.yaml
+```
+
+```bash
+# PR checks — only smoke tests
+maestro test --include-tags smoke e2e/flows/
+
+# Nightly — full regression
+maestro test e2e/flows/
+```
+
+## Best Practices
+
+1. **Keep flows short** — test one user journey per flow
+2. **Use sub-flows** — DRY for common operations (login, setup)
+3. **Clear state** — always start with `clearState: true`
+4. **Avoid timing-based tests** — let Maestro handle waits
+5. **Tag your flows** — smoke vs regression vs nightly
+6. **Capture screenshots** — on failures for debugging
+7. **Use environment variables** — for credentials and URLs
+
+## Reporting
+
+Maestro Cloud provides:
+
+- **Test results dashboard** with pass/fail status
+- **Video recordings** of each flow
+- **Screenshots** at each step
+- **Slack/email notifications** on failures
+- **PR comments** with test results
+
+## Key Takeaways
+
+- Maestro Cloud is the easiest way to run E2E tests in CI
+- GitHub Actions integration is straightforward
+- Organize flows by priority (smoke, regression)
+- Clear app state before each flow for reliable tests

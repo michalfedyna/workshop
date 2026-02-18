@@ -1,0 +1,130 @@
+---
+title: 'Firing Events and User Interactions'
+description: 'Simulate user interactions like pressing buttons, typing text, and scrolling.'
+category: 'rntl'
+categoryLabel: 'React Native Testing Library'
+order: 3
+editorType: 'stackblitz'
+editorOptions:
+  file: 'events.test.js'
+  view: 'editor'
+---
+
+# Firing Events and User Interactions
+
+## What you'll learn
+
+- `fireEvent` for dispatching events
+- `userEvent` for realistic user interactions
+- Testing press, text input, and scroll events
+- Testing form submissions
+
+## fireEvent
+
+`fireEvent` dispatches events directly on elements:
+
+```jsx
+import { render, screen, fireEvent } from '@testing-library/react-native';
+
+test('increments counter on press', () => {
+  render(<Counter />);
+
+  const button = screen.getByRole('button', { name: 'Increment' });
+  fireEvent.press(button);
+
+  expect(screen.getByText('Count: 1')).toBeTruthy();
+});
+```
+
+### Common Events
+
+```jsx
+// Press
+fireEvent.press(element);
+
+// Text input
+fireEvent.changeText(input, 'new text');
+
+// Scroll
+fireEvent.scroll(scrollView, {
+  nativeEvent: { contentOffset: { y: 200 } },
+});
+```
+
+## userEvent (Recommended)
+
+`userEvent` simulates realistic user behavior (includes delays, intermediate states):
+
+```jsx
+import { render, screen } from '@testing-library/react-native';
+import userEvent from '@testing-library/user-event';
+
+test('types email and submits', async () => {
+  const user = userEvent.setup();
+  render(<LoginForm />);
+
+  const emailInput = screen.getByPlaceholderText('Email');
+  await user.type(emailInput, 'alice@example.com');
+
+  const submitButton = screen.getByRole('button', { name: 'Log In' });
+  await user.press(submitButton);
+
+  expect(screen.getByText('Welcome, alice@example.com!')).toBeTruthy();
+});
+```
+
+## Testing Forms
+
+```jsx
+test('validates and submits login form', async () => {
+  const onSubmit = jest.fn();
+  render(<LoginForm onSubmit={onSubmit} />);
+
+  // Fill in form
+  fireEvent.changeText(screen.getByPlaceholderText('Email'), 'alice@example.com');
+  fireEvent.changeText(screen.getByPlaceholderText('Password'), 'password123');
+
+  // Submit
+  fireEvent.press(screen.getByRole('button', { name: 'Log In' }));
+
+  // Verify
+  expect(onSubmit).toHaveBeenCalledWith({
+    email: 'alice@example.com',
+    password: 'password123',
+  });
+});
+```
+
+## Testing Toggle Behavior
+
+```jsx
+test('toggles visibility', () => {
+  render(<ToggleContent />);
+
+  // Content should be hidden initially
+  expect(screen.queryByText('Secret content')).toBeNull();
+
+  // Press toggle button
+  fireEvent.press(screen.getByText('Show'));
+
+  // Content should be visible
+  expect(screen.getByText('Secret content')).toBeTruthy();
+
+  // Press again to hide
+  fireEvent.press(screen.getByText('Hide'));
+
+  // Content should be hidden again
+  expect(screen.queryByText('Secret content')).toBeNull();
+});
+```
+
+## Try it
+
+Test a form component with validation in the editor. Verify error messages appear on invalid input.
+
+## Key Takeaways
+
+- `fireEvent` dispatches events directly, `userEvent` simulates real behavior
+- Use `fireEvent.press` for button presses, `fireEvent.changeText` for input
+- Test the visible result of interactions, not internal state
+- Use `jest.fn()` to verify callback props are called correctly

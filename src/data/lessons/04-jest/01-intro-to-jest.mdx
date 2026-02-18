@@ -1,0 +1,121 @@
+---
+title: 'Introduction to Jest'
+description: 'Set up Jest and write your first test with describe, it, and expect.'
+category: 'jest'
+categoryLabel: 'Testing with Jest'
+order: 1
+editorType: 'stackblitz'
+editorOptions:
+  file: 'sum.test.js'
+  view: 'editor'
+---
+
+# Introduction to Jest
+
+## What you'll learn
+
+- What Jest is and why it's popular
+- Setting up Jest in a project
+- Writing your first test with `describe`, `it`, and `expect`
+- Running tests and reading output
+
+## What is Jest?
+
+Jest is a JavaScript testing framework by Meta. It's the default testing tool for React and React Native projects:
+
+- **Zero configuration** for most projects
+- **Built-in** assertions, mocking, and coverage
+- **Fast** with parallel test execution and smart caching
+- **Snapshot testing** for UI components
+
+## Setup
+
+```bash
+npm install --save-dev jest
+```
+
+Add to `package.json`:
+
+```json
+{
+  "scripts": {
+    "test": "jest"
+  }
+}
+```
+
+## Your First Test
+
+```js
+// sum.js
+function sum(a, b) {
+  return a + b;
+}
+module.exports = sum;
+```
+
+```js
+// sum.test.js
+const sum = require('./sum');
+
+describe('sum', () => {
+  it('adds two positive numbers', () => {
+    expect(sum(1, 2)).toBe(3);
+  });
+
+  it('handles negative numbers', () => {
+    expect(sum(-1, -2)).toBe(-3);
+  });
+
+  it('adds zero', () => {
+    expect(sum(5, 0)).toBe(5);
+  });
+});
+```
+
+## Test Structure
+
+```js
+describe('Group name', () => {
+  // group related tests
+  it('should do something', () => {
+    // individual test case
+    // Arrange
+    const input = 5;
+
+    // Act
+    const result = double(input);
+
+    // Assert
+    expect(result).toBe(10);
+  });
+});
+```
+
+### Arrange-Act-Assert (AAA)
+
+Every test follows this pattern:
+
+1. **Arrange** — set up test data and conditions
+2. **Act** — execute the code under test
+3. **Assert** — verify the result matches expectations
+
+## Running Tests
+
+```bash
+npx jest                  # run all tests
+npx jest sum.test.js      # run specific file
+npx jest --watch          # re-run on file changes
+npx jest --coverage       # generate coverage report
+```
+
+## Try it
+
+Open the editor and add more test cases to `sum.test.js`. Try testing edge cases like very large numbers or decimal addition.
+
+## Key Takeaways
+
+- `describe` groups related tests, `it` defines a single test
+- `expect(value).toBe(expected)` is the basic assertion
+- Follow the Arrange-Act-Assert pattern for clear tests
+- Jest auto-discovers files matching `*.test.js` or `*.spec.js`

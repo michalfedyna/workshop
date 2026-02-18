@@ -1,0 +1,115 @@
+---
+title: 'Enums and Literal Types'
+description: 'Define sets of named constants with enums and literal types for precise type checking.'
+category: 'typescript'
+categoryLabel: 'TypeScript Essentials'
+order: 5
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.ts'
+  view: 'editor'
+---
+
+# Enums and Literal Types
+
+## What you'll learn
+
+- Numeric and string enums
+- `const` enums for better performance
+- Literal types and `as const`
+- When to use enums vs union types
+
+## Numeric Enums
+
+```ts
+enum Direction {
+  Up, // 0
+  Down, // 1
+  Left, // 2
+  Right, // 3
+}
+
+function move(direction: Direction) {
+  console.log(`Moving ${Direction[direction]}`);
+}
+
+move(Direction.Up); // "Moving Up"
+```
+
+## String Enums
+
+```ts
+enum Status {
+  Active = 'ACTIVE',
+  Inactive = 'INACTIVE',
+  Pending = 'PENDING',
+}
+
+function setStatus(status: Status) {
+  console.log(`Status: ${status}`);
+}
+
+setStatus(Status.Active); // "Status: ACTIVE"
+```
+
+## Literal Types
+
+Literal types restrict values to exact literals:
+
+```ts
+type Direction = 'up' | 'down' | 'left' | 'right';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type DiceRoll = 1 | 2 | 3 | 4 | 5 | 6;
+
+function roll(): DiceRoll {
+  return (Math.floor(Math.random() * 6) + 1) as DiceRoll;
+}
+```
+
+## `as const`
+
+`as const` makes values deeply readonly and infers literal types:
+
+```ts
+const COLORS = {
+  primary: '#3b82f6',
+  secondary: '#64748b',
+  danger: '#ef4444',
+} as const;
+
+type Color = (typeof COLORS)[keyof typeof COLORS];
+// type Color = '#3b82f6' | '#64748b' | '#ef4444'
+```
+
+## Enum vs Union Type
+
+```ts
+// Enum — runtime value
+enum StatusEnum {
+  Active = 'active',
+  Inactive = 'inactive',
+}
+
+// Union — compile-time only (zero runtime cost)
+type StatusUnion = 'active' | 'inactive';
+```
+
+| Feature          | Enum         | Union Type |
+| ---------------- | ------------ | ---------- |
+| Runtime value    | Yes          | No         |
+| Iterable         | Yes          | No         |
+| Tree-shakeable   | `const` only | Yes        |
+| IDE autocomplete | Yes          | Yes        |
+
+> **Prefer union types** unless you need runtime enumeration.
+
+## Try it
+
+Refactor a set of string constants into both an enum and a union type in the editor. Compare the compiled output.
+
+## Key Takeaways
+
+- String enums are safer than numeric enums (no reverse mapping bugs)
+- Union literal types are often better than enums (zero runtime cost)
+- `as const` creates deeply readonly objects with literal types
+- Use enums when you need runtime iteration over values

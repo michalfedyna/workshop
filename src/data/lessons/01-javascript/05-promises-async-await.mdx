@@ -1,0 +1,107 @@
+---
+title: 'Promises and Async/Await'
+description: 'Handle asynchronous operations with Promises, then/catch, and async/await syntax.'
+category: 'javascript'
+categoryLabel: 'JavaScript Fundamentals'
+order: 5
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.js'
+  view: 'editor'
+---
+
+# Promises and Async/Await
+
+## What you'll learn
+
+- What asynchronous code is and why it matters
+- Creating and consuming Promises
+- Chaining with `.then()` and `.catch()`
+- Simplifying async code with `async`/`await`
+- Handling multiple promises with `Promise.all`
+
+## Why Async?
+
+JavaScript is single-threaded. Async operations (network requests, file reads, timers) don't block execution:
+
+```js
+console.log('1. Start');
+
+setTimeout(() => {
+  console.log('2. Timer done');
+}, 1000);
+
+console.log('3. End');
+// Output: 1. Start, 3. End, 2. Timer done
+```
+
+## Promises
+
+A Promise represents a value that will be available in the future:
+
+```js
+const promise = new Promise((resolve, reject) => {
+  const success = true;
+  if (success) {
+    resolve('Data loaded!');
+  } else {
+    reject(new Error('Something went wrong'));
+  }
+});
+
+promise.then((data) => console.log(data)).catch((err) => console.error(err));
+```
+
+### Chaining
+
+```js
+fetch('https://api.example.com/user')
+  .then((response) => response.json())
+  .then((user) => fetch(`https://api.example.com/posts?userId=${user.id}`))
+  .then((response) => response.json())
+  .then((posts) => console.log(posts))
+  .catch((err) => console.error('Error:', err));
+```
+
+## Async/Await
+
+`async`/`await` makes async code look synchronous:
+
+```js
+async function loadUserPosts() {
+  try {
+    const userResponse = await fetch('https://api.example.com/user');
+    const user = await userResponse.json();
+
+    const postsResponse = await fetch(`https://api.example.com/posts?userId=${user.id}`);
+    const posts = await postsResponse.json();
+
+    return posts;
+  } catch (err) {
+    console.error('Error:', err);
+  }
+}
+```
+
+## Promise.all
+
+Run multiple promises in parallel:
+
+```js
+const [users, posts, comments] = await Promise.all([
+  fetch('/api/users').then((r) => r.json()),
+  fetch('/api/posts').then((r) => r.json()),
+  fetch('/api/comments').then((r) => r.json()),
+]);
+```
+
+## Try it
+
+Practice creating promises and using async/await in the editor.
+
+## Key Takeaways
+
+- Promises represent future values (pending, fulfilled, or rejected)
+- `async`/`await` is syntactic sugar over `.then()` chains
+- Always handle errors with `try`/`catch` or `.catch()`
+- Use `Promise.all` to run independent async operations in parallel

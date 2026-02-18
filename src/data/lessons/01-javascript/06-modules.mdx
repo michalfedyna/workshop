@@ -1,0 +1,113 @@
+---
+title: 'Modules (import/export)'
+description: 'Organize code with ES modules — named exports, default exports, and dynamic imports.'
+category: 'javascript'
+categoryLabel: 'JavaScript Fundamentals'
+order: 6
+editorType: 'stackblitz'
+editorOptions:
+  file: 'index.js'
+  view: 'editor'
+---
+
+# Modules (import/export)
+
+## What you'll learn
+
+- Named vs default exports
+- Import syntax and aliases
+- Re-exporting from index files
+- Dynamic imports
+
+## Named Exports
+
+```js
+// math.js
+export const PI = 3.14159;
+
+export function add(a, b) {
+  return a + b;
+}
+
+export function multiply(a, b) {
+  return a * b;
+}
+```
+
+```js
+// app.js
+import { add, multiply, PI } from './math.js';
+
+console.log(add(2, 3)); // 5
+console.log(PI); // 3.14159
+```
+
+### Aliases
+
+```js
+import { add as sum } from './math.js';
+console.log(sum(2, 3)); // 5
+```
+
+## Default Exports
+
+Each module can have one default export:
+
+```js
+// Logger.js
+export default class Logger {
+  log(message) {
+    console.log(`[LOG] ${message}`);
+  }
+}
+```
+
+```js
+// app.js
+import Logger from './Logger.js';
+const logger = new Logger();
+logger.log('Hello'); // [LOG] Hello
+```
+
+## Mixed Exports
+
+```js
+// api.js
+export const BASE_URL = 'https://api.example.com';
+
+export default async function fetchData(endpoint) {
+  const response = await fetch(`${BASE_URL}${endpoint}`);
+  return response.json();
+}
+```
+
+```js
+import fetchData, { BASE_URL } from './api.js';
+```
+
+## Barrel Exports
+
+Organize many modules through an index file:
+
+```js
+// utils/index.js
+export { add, multiply } from './math.js';
+export { formatDate } from './date.js';
+export { validateEmail } from './validation.js';
+```
+
+```js
+// app.js
+import { add, formatDate, validateEmail } from './utils';
+```
+
+## Try it
+
+Practice organizing code into modules in the editor.
+
+## Key Takeaways
+
+- Use named exports for multiple values from a module
+- Use default exports for a module's main value
+- Barrel exports (`index.js`) simplify imports from nested directories
+- ES modules are the standard in modern JavaScript and TypeScript
